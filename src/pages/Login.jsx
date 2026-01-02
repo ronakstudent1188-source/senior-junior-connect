@@ -3,24 +3,26 @@ import { auth, provider } from "../firebase";
 import { signInWithPopup } from "firebase/auth";
 
 function Login() {
-  // Pre-backend state: local username/password
+  // Local demo state (optional, pre-backend)
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
   const handleLocalLogin = (e) => {
     e.preventDefault();
     if (username && password) {
-      alert(`Welcome, ${username}! You are now logged in (local).`);
+      alert(`Welcome, ${username}! You are now logged in (local demo).`);
     } else {
       alert("Please enter both username and password.");
     }
   };
 
-  // Backend integration: Google sign-in
+  // ✅ Backend integration: Google sign-in
   const handleGoogleLogin = async () => {
     try {
       const result = await signInWithPopup(auth, provider);
-      alert(`Welcome, ${result.user.displayName}! You are now logged in (Google).`);
+      const user = result.user;
+      alert(`Welcome, ${user.displayName}! You are now logged in (Google).`);
+      console.log("User info:", user); // Debug: see full user object in console
     } catch (error) {
       console.error("Google login failed:", error);
       alert("Google login failed. Check console for details.");
@@ -37,7 +39,7 @@ function Login() {
         </p>
       </header>
 
-      {/* Local Login Card */}
+      {/* Local Login Card (demo) */}
       <form style={styles.card} onSubmit={handleLocalLogin}>
         <input
           type="text"
