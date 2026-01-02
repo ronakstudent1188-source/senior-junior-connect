@@ -1,46 +1,35 @@
 import { useEffect, useState } from "react";
 import { db } from "../firebase";
-import { collection, getDocs } from "firebase/firestore";
+import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
 
 function Leaderboard() {
-  const [leaders, setLeaders] = useState([]);
+  const [mentors, setMentors] = useState([]);
 
   useEffect(() => {
-    const fetchLeaders = async () => {
-      try {
-        const querySnapshot = await getDocs(collection(db, "leaderboard"));
-        const data = querySnapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        }));
-        setLeaders(data);
-      } catch (error) {
-        console.error("Error fetching leaderboard:", error);
-      }
-    };
+    // 🔥 Real-time listener
+    const q = query(collection(db, "leaderboard"), orderBy("rating", "desc"));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const data = snapshot.docs.map((doc, index) => ({
+        id: doc.id,
+        rank: index + 1,
+        ...doc.data(),
+      }));
+      setMentors(data);
+    });
 
-    fetchLeaders();
+    return () => unsubscribe();
   }, []);
 
   return (
     <div style={styles.page}>
-      {/* Hero Section */}
-      <header style={styles.hero}>
-        <h1 style={styles.heroTitle}>College Elites</h1>
-        <p style={styles.heroSubtitle}>
-          Celebrating top mentors and their impact
-        </p>
-      </header>
-
-      {/* Grid of Seniors */}
+      <h2 style={styles.title}>College Elites</h2>
       <div style={styles.grid}>
-        {leaders.map((senior, index) => (
-          <div key={senior.id} style={styles.card}>
-            <div style={styles.rank}>#{index + 1}</div>
-            <h3 style={styles.name}>{senior.name}</h3>
-            <span style={styles.badge}>{senior.badge}</span>
+        {mentors.map((m) => (
+          <div key={m.id} style={styles.card}>
+            <h3 style={styles.name}>#{m.rank} {m.name}</h3>
+            <span style={styles.badge}>{m.badge}</span>
             <p style={styles.meta}>
-              ⭐ {senior.rating} • 👥 Mentees: {senior.mentees}
+              ⭐ {m.rating} • 🧑‍🤝‍🧑 Mentees: {m.mentees}
             </p>
           </div>
         ))}
@@ -50,13 +39,21 @@ function Leaderboard() {
 }
 
 const styles = {
-  page: { background: "#f5f5f5", minHeight: "100vh", padding: "20px" },
-  hero: { textAlign: "center", marginBottom: "30px" },
-  heroTitle: { fontSize: "2.5rem", margin: "10px 0", color: "#2e7d32" }, // emerald green
-  heroSubtitle: { fontSize: "1.2rem", color: "#555" },
+  page: {
+    background: "#f5f5f5",
+    minHeight: "100vh",
+    padding: "40px 20px",
+    fontFamily: "Segoe UI, sans-serif",
+  },
+  title: {
+    fontSize: "2rem",
+    marginBottom: "20px",
+    textAlign: "center",
+    color: "#2e7d32",
+  },
   grid: {
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
+    gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))",
     gap: 20,
   },
   card: {
@@ -64,27 +61,25 @@ const styles = {
     borderRadius: 12,
     padding: 20,
     textAlign: "center",
-    boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
-    transition: "transform 0.2s",
-    cursor: "pointer",
+    boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
   },
-  rank: {
-    fontSize: 22,
-    fontWeight: "bold",
-    color: "#f9a825",
-    marginBottom: 8,
-  }, // gold rank
-  name: { margin: "8px 0 4px", fontSize: "1.2rem", color: "#333" },
+  name: {
+    fontSize: "1.2rem",
+    marginBottom: "8px",
+    color: "#333",
+  },
   badge: {
-    display: "inline-block",
     background: "#e0f2f1",
-    padding: "6px 12px",
-    borderRadius: 16,
-    fontSize: 13,
+    padding: "4px 10px",
+    borderRadius: 12,
+    fontSize: 12,
     color: "#2e7d32",
-    marginBottom: 10,
-  }, // emerald badge
-  meta: { fontSize: 14, color: "#666" },
+  },
+  meta: {
+    fontSize: 14,
+    color: "#666",
+    marginTop: 10,
+  },
 };
 
 export default Leaderboard;
