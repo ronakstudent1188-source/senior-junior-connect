@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { db } from "../firebase";
 import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
+import { baseStyles as styles } from "../styles";  // ✅ import shared styles
 
 function Leaderboard() {
   const [mentors, setMentors] = useState([]);
 
   useEffect(() => {
-    // 🔥 Real-time listener
     const q = query(collection(db, "leaderboard"), orderBy("rating", "desc"));
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const data = snapshot.docs.map((doc, index) => ({
@@ -16,7 +16,6 @@ function Leaderboard() {
       }));
       setMentors(data);
     });
-
     return () => unsubscribe();
   }, []);
 
@@ -37,49 +36,5 @@ function Leaderboard() {
     </div>
   );
 }
-
-const styles = {
-  page: {
-    background: "#f5f5f5",
-    minHeight: "100vh",
-    padding: "40px 20px",
-    fontFamily: "Segoe UI, sans-serif",
-  },
-  title: {
-    fontSize: "2rem",
-    marginBottom: "20px",
-    textAlign: "center",
-    color: "#2e7d32",
-  },
-  grid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))",
-    gap: 20,
-  },
-  card: {
-    background: "#fff",
-    borderRadius: 12,
-    padding: 20,
-    textAlign: "center",
-    boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-  },
-  name: {
-    fontSize: "1.2rem",
-    marginBottom: "8px",
-    color: "#333",
-  },
-  badge: {
-    background: "#e0f2f1",
-    padding: "4px 10px",
-    borderRadius: 12,
-    fontSize: 12,
-    color: "#2e7d32",
-  },
-  meta: {
-    fontSize: 14,
-    color: "#666",
-    marginTop: 10,
-  },
-};
 
 export default Leaderboard;
