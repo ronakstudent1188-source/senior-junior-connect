@@ -1,19 +1,30 @@
-import { useState, useMemo } from 'react'
-import profilesData from '../data/profiles.json'
+import { useState, useEffect, useMemo } from 'react'
+import { db } from '../firebase'
+import { collection, getDocs } from 'firebase/firestore'
 
 function Home() {
+  const [profiles, setProfiles] = useState([])
   const [query, setQuery] = useState('')
   const [dept, setDept] = useState('All')
   const [minRating, setMinRating] = useState(0)
   const [requests, setRequests] = useState({})
 
-  const departments = useMemo(() => {
-    const set = new Set(profilesData.map(p => p.dept))
-    return ['All', ...Array.from(set)]
+  useEffect(() => {
+    const fetchProfiles = async () => {
+      const snapshot = await getDocs(collection(db, 'profiles'))
+      const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+      setProfiles(data)
+    }
+    fetchProfiles()
   }, [])
 
+  const departments = useMemo(() => {
+    const set = new Set(profiles.map(p => p.dept))
+    return ['All', ...Array.from(set)]
+  }, [profiles])
+
   const filtered = useMemo(() => {
-    return profilesData.filter(p => {
+    return profiles.filter(p => {
       const matchesQuery =
         p.name.toLowerCase().includes(query.toLowerCase()) ||
         p.skill.toLowerCase().includes(query.toLowerCase())
@@ -21,10 +32,10 @@ function Home() {
       const matchesRating = p.rating >= Number(minRating)
       return matchesQuery && matchesDept && matchesRating
     })
-  }, [query, dept, minRating])
+  }, [query, dept, minRating, profiles])
 
   const handleRequest = (id) => {
-    const profile = profilesData.find(p => p.id === id)
+    const profile = profiles.find(p => p.id === id)
     const used = requests[id] || 0
     if (used >= profile.slots) {
       alert(`No slots left for ${profile.name}. Try another senior.`)
@@ -36,13 +47,11 @@ function Home() {
 
   return (
     <div style={styles.page}>
-      {/* Hero Section */}
       <header style={styles.hero}>
         <h1 style={styles.heroTitle}>Find Your Senior</h1>
         <p style={styles.heroSubtitle}>Guidance, mentorship, and support from the best in college</p>
       </header>
 
-      {/* Filters */}
       <div style={styles.filters}>
         <input
           type="text"
@@ -63,10 +72,9 @@ function Home() {
         </select>
       </div>
 
-      {/* Cards */}
       <div style={styles.grid}>
         {filtered.length === 0 ? (
-          <p style={styles.empty}>No seniors match your search. Try changing filters.</p>
+          <p style={styles.empty}>😕 No seniors match your search. Try changing filters.</p>
         ) : (
           filtered.map(p => (
             <div key={p.id} style={styles.card}>
@@ -93,22 +101,111 @@ function Home() {
 }
 
 const styles = {
-  page: { background: '#f5f5f5', minHeight: '100vh', padding: '20px' },
-  hero: { textAlign: 'center', marginBottom: '30px' },
-  heroTitle: { fontSize: '2.5rem', margin: '10px 0', color: '#2e7d32' }, // emerald green
-  heroSubtitle: { fontSize: '1.2rem', color: '#555' },
-  filters: { display: 'flex', gap: 12, marginBottom: 24, justifyContent: 'center', flexWrap: 'wrap' },
-  input: { padding: '10px 14px', borderRadius: 8, border: '1px solid #ddd', flex: '1 1 280px', boxShadow: '0 2px 5px rgba(0,0,0,0.1)' },
-  select: { padding: '10px 14px', borderRadius: 8, border: '1px solid #ddd', boxShadow: '0 2px 5px rgba(0,0,0,0.1)' },
-  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: 20 },
-  card: { background: '#fff', borderRadius: 12, padding: 20, textAlign: 'center', boxShadow: '0 4px 10px rgba(0,0,0,0.1)', transition: 'transform 0.2s', cursor: 'pointer' },
-  avatar: { width: 60, height: 60, borderRadius: '50%', background: '#f9a825', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, margin: '0 auto 10px' }, // gold
-  name: { margin: '8px 0 4px', fontSize: '1.2rem', color: '#333' },
-  badge: { background: '#e0f2f1', padding: '4px 10px', borderRadius: 12, fontSize: 12, color: '#2e7d32' }, // emerald badge
-  skill: { margin: '10px 0', color: '#444' },
-  meta: { fontSize: 14, color: '#666', marginBottom: 12 },
-  button: { padding: '10px 14px', background: '#2e7d32', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', transition: 'background 0.2s' }, // emerald button
-  empty: { textAlign: 'center', color: '#777' }
+  page: {
+    background: '#f5f5f5',
+    minHeight: '100vh',
+    padding: '20px',
+    fontFamily: 'Segoe UI, sans-serif'
+  },
+  hero: {
+    textAlign: 'center',
+    marginBottom: '30px'
+  },
+  heroTitle: {
+    fontSize: '2.5rem',
+    margin: '10px 0',
+    color: '#2e7d32'
+  },
+  heroSubtitle: {
+    fontSize: '1.2rem',
+    color: '#555'
+  },
+  filters: {
+    display: 'flex',
+    gap: 12,
+    marginBottom: 24,
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+    padding: '10px 20px',
+    background: '#fff',
+    borderRadius: 12,
+    boxShadow: '0 4px 10px rgba(0,0,0,0.05)'
+  },
+  input: {
+    padding: '10px 14px',
+    borderRadius: 8,
+    border: '1px solid #ddd',
+    flex: '1 1 280px',
+    boxShadow: '0 2px 5px rgba(0,0,0,0.1)'
+  },
+  select: {
+    padding: '10px 14px',
+    borderRadius: 8,
+    border: '1px solid #ddd',
+    boxShadow: '0 2px 5px rgba(0,0,0,0.1)'
+  },
+  grid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))',
+    gap: 20
+  },
+  card: {
+    background: '#fff',
+    borderRadius: 12,
+    padding: 20,
+    textAlign: 'center',
+    boxShadow: '0 4px 10px rgba(0,0,0,0.1)',
+    transition: 'transform 0.2s',
+    cursor: 'pointer'
+  },
+  avatar: {
+    width: 60,
+    height: 60,
+    borderRadius: '50%',
+    background: '#f9a825',
+    color: '#fff',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontSize: 24,
+    margin: '0 auto 10px'
+  },
+  name: {
+    margin: '8px 0 4px',
+    fontSize: '1.2rem',
+    color: '#333'
+  },
+  badge: {
+    background: '#e0f2f1',
+    padding: '4px 10px',
+    borderRadius: 12,
+    fontSize: 12,
+    color: '#2e7d32'
+  },
+  skill: {
+    margin: '10px 0',
+    color: '#444'
+  },
+  meta: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 12
+  },
+  button: {
+    padding: '10px 14px',
+    background: '#2e7d32',
+    color: '#fff',
+    border: 'none',
+    borderRadius: 8,
+    cursor: 'pointer',
+    transition: 'background 0.2s'
+  },
+  empty: {
+    textAlign: 'center',
+    color: '#777',
+    fontSize: '1rem',
+    marginTop: '40px'
+  }
 }
 
 export default Home
