@@ -1,0 +1,10 @@
+[33m6bcdeb5[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmentor-form[m[33m)[m Styled AddMentor page with emerald theme and responsive card layout
+[33m8bf4bb3[m Enhanced Navbar with Google user state and logout functionality
+[33meb33a62[m Upgraded Home.jsx with Firestore backend and emerald-themed UI
+[33mfe967a2[m[33m ([m[1;32mbackend-integration[m[33m)[m Added profiles  datasets for future Firestore import
+[33ma14f4c8[m Imported legacy mentor data into Firestore using importData.js
+[33m0f43471[m Integrated Firebase Google login and verified backend connection
+[33m5c1a3c1[m Made Login.jsx backend-ready with Firebase Google sign-in
+[33ma263b66[m Connected Leaderboard to Firestore backend
+[33mc038009[m Integrated Firebase Google login with styled Login page
+[33me3a9774[m[33m ([m[1;32mmain[m[33m)[m Pre-backend clean state
