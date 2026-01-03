@@ -1,57 +1,170 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import whitelist from "./student.json";
 import { getAuth, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
-import { getFirestore, doc, setDoc } from "firebase/firestore";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { db } from "../firebase";
+import "../styles/auth.css"; // ✅ external CSS
 
 function SignupDoubleAuth() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState("");
+  const [isOfficial, setIsOfficial] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
+  const [otpInput, setOtpInput] = useState("");
+  const [otpExpires, setOtpExpires] = useState(null);
+  const [otpRequested, setOtpRequested] = useState(false);
+  const navigate = useNavigate();
 
   const handleSignup = async () => {
-   
-    if (!whitelist.allowedEmails.includes(email.trim().toLowerCase())) {
-      setStatus("blocked");
-      return;
+    const typedEmail = email.trim().toLowerCase();
+
+    // Step 1: Check whitelist
+    if (isOfficial) {
+      if (!whitelist.employeeEmails.includes(typedEmail)) {
+        setStatus("blocked");
+        return;
+      }
+    } else {
+      if (!whitelist.allowedEmails.includes(typedEmail)) {
+        setStatus("blocked");
+        return;
+      }
     }
 
-    
     try {
       const auth = getAuth();
       const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
 
       const user = result.user;
+      const googleEmail = user.email.toLowerCase();
 
-      
-      const db = getFirestore();
+      // Step 2: Compare typed email with Google email
+      if (typedEmail !== googleEmail) {
+        setStatus("error");
+        console.error("Email mismatch: typed vs Google account");
+        await auth.signOut();
+        return;
+      }
+
+      // Officials → generate OTP and pause
+      if (isOfficial) {
+        const code = Math.floor(100000 + Math.random() * 900000);
+        setOtpCode(String(code));
+        setOtpExpires(Date.now() + 2 * 60 * 1000);
+        setOtpRequested(true);
+        alert(`Your OTP: ${code}`);
+        return;
+      }
+
+      // Students → save immediately
       await setDoc(doc(db, "users", user.uid), {
         email: user.email,
         name: user.displayName,
-        createdAt: new Date().toISOString()
+        role: "student",
+        createdAt: serverTimestamp(),
       });
 
       console.log("User saved to Firestore:", user.email);
       setStatus("allowed");
+      navigate("/home");
     } catch (error) {
       console.error("Google Auth Error:", error);
       setStatus("error");
     }
   };
 
-  return (
-    <div style={{ padding: 20 }}>
-      <h2>Experimental Double Authentication</h2>
-      <input
-        type="email"
-        placeholder="Enter email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
-      <button onClick={handleSignup}>Sign Up</button>
+  const handleVerifyOtp = async () => {
+    if (Date.now() > otpExpires) {
+      setStatus("error");
+      alert("OTP expired. Please sign in again.");
+      return;
+    }
+    if (otpInput !== otpCode) {
+      setStatus("error");
+      alert("Invalid OTP. Please try again.");
+      return;
+    }
 
-      {status === "blocked" && <p style={{ color: "red" }}>❌ Not authorized</p>}
-      {status === "allowed" && <p style={{ color: "green" }}>✅ Authorized, signed in & saved to Firestore</p>}
-      {status === "error" && <p style={{ color: "orange" }}>⚠️ Google sign‑in failed</p>}
+    try {
+      const auth = getAuth();
+      const user = auth.currentUser;
+      await setDoc(doc(db, "users", user.uid), {
+        email: user.email,
+        name: user.displayName,
+        role: "employee",
+        createdAt: serverTimestamp(),
+      });
+      setStatus("allowed");
+      navigate("/addmentor");
+    } catch (err) {
+      console.error("Error saving official:", err);
+      setStatus("error");
+    }
+  };
+
+  return (
+    <div className="auth-container">
+      <div className="auth-card">
+        <h2 className="auth-title">🔐 Double Authentication</h2>
+        <p className="auth-subtitle">
+          Enter your registered email and confirm with Google
+        </p>
+
+        <input
+          type="email"
+          placeholder="Enter email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="auth-input"
+        />
+
+        <label className="auth-checkbox">
+          <input
+            type="checkbox"
+            checked={isOfficial}
+            onChange={(e) => setIsOfficial(e.target.checked)}
+          />
+          I am a college official
+        </label>
+
+        {isOfficial && otpRequested && (
+          <div className="auth-otp-block">
+            <input
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              placeholder="Enter 6-digit OTP"
+              value={otpInput}
+              onChange={(e) => setOtpInput(e.target.value)}
+              className="auth-input"
+            />
+            <button onClick={handleVerifyOtp} className="auth-button">
+              Verify OTP
+            </button>
+            <p className="auth-note">OTP expires in 2 minutes.</p>
+          </div>
+        )}
+
+        <button onClick={handleSignup} className="auth-button">
+          Sign in with Google
+        </button>
+
+        {status === "blocked" && (
+          <p className="auth-error">❌ Not authorized</p>
+        )}
+        {status === "allowed" && (
+          <p className="auth-success">
+            ✅ Authorized, signed in & saved to Firestore
+          </p>
+        )}
+        {status === "error" && (
+          <p className="auth-warning">
+            ⚠️ Google sign‑in failed or email mismatch
+          </p>
+        )}
+      </div>
     </div>
   );
 }

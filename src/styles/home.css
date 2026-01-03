@@ -1,0 +1,117 @@
+.home-page {
+  background: #f5f5f5;
+  min-height: 100vh;
+  padding: 20px;
+  font-family: 'Inter', sans-serif;
+}
+
+.home-hero {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.home-heroTitle {
+  font-size: 2.5rem;
+  margin: 10px 0;
+  color: #2e7d32;
+}
+
+.home-heroSubtitle {
+  font-size: 1.2rem;
+  color: #555;
+}
+
+.home-filters {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 10px 20px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+.home-input,
+.home-select {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  font-size: 1rem;
+}
+
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.home-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.home-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #f9a825;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin: 0 auto 10px;
+}
+
+.home-name {
+  margin: 8px 0 4px;
+  font-size: 1.2rem;
+  color: #333;
+}
+
+.home-badge {
+  background: #e0f2f1;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  color: #2e7d32;
+}
+
+.home-skill {
+  margin: 10px 0;
+  color: #444;
+}
+
+.home-meta {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 12px;
+}
+
+.home-button {
+  padding: 10px 14px;
+  background: #2e7d32;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.home-button:hover {
+  background: #1b5e20;
+  transform: scale(1.02);
+}
+
+.home-empty {
+  text-align: center;
+  color: #777;
+  font-size: 1rem;
+  margin-top: 20px;
+}

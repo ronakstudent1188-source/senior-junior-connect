@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { db } from "../firebase";
 import { collection, addDoc } from "firebase/firestore";
+import "../styles/addmentor.css"; // ✅ external CSS
 
 function AddMentor() {
   const [form, setForm] = useState({
@@ -53,16 +54,16 @@ function AddMentor() {
   };
 
   return (
-    <div style={styles.page}>
-      <h2 style={styles.title}>Add Mentor</h2>
-      <form onSubmit={handleSubmit} style={styles.form}>
+    <div className="mentor-page">
+      <h2 className="mentor-title">Add Mentor</h2>
+      <form onSubmit={handleSubmit} className="mentor-form">
         <input
           name="name"
           placeholder="Name"
           value={form.name}
           onChange={handleChange}
           required
-          style={styles.input}
+          className="mentor-input"
         />
         <input
           name="dept"
@@ -70,7 +71,7 @@ function AddMentor() {
           value={form.dept}
           onChange={handleChange}
           required
-          style={styles.input}
+          className="mentor-input"
         />
         <input
           name="skill"
@@ -78,7 +79,7 @@ function AddMentor() {
           value={form.skill}
           onChange={handleChange}
           required
-          style={styles.input}
+          className="mentor-input"
         />
         <input
           name="rating"
@@ -88,7 +89,7 @@ function AddMentor() {
           value={form.rating}
           onChange={handleChange}
           required
-          style={styles.input}
+          className="mentor-input"
         />
         <input
           name="slots"
@@ -97,7 +98,7 @@ function AddMentor() {
           value={form.slots}
           onChange={handleChange}
           required
-          style={styles.input}
+          className="mentor-input"
         />
         <input
           name="badge"
@@ -105,7 +106,7 @@ function AddMentor() {
           value={form.badge}
           onChange={handleChange}
           required
-          style={styles.input}
+          className="mentor-input"
         />
         <input
           name="mentees"
@@ -114,57 +115,12 @@ function AddMentor() {
           value={form.mentees}
           onChange={handleChange}
           required
-          style={styles.input}
+          className="mentor-input"
         />
-        <button type="submit" style={styles.button}>Add Mentor</button>
+        <button type="submit" className="mentor-button">Add Mentor</button>
       </form>
     </div>
   );
 }
-
-const styles = {
-  page: {
-    background: '#f5f5f5',
-    minHeight: '100vh',
-    padding: '40px 20px',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    fontFamily: 'Segoe UI, sans-serif'
-  },
-  title: {
-    fontSize: '2rem',
-    marginBottom: '20px',
-    color: '#2e7d32'
-  },
-  form: {
-    background: '#fff',
-    padding: '30px',
-    borderRadius: '12px',
-    boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '15px',
-    width: '100%',
-    maxWidth: '400px'
-  },
-  input: {
-    padding: '12px 16px',
-    borderRadius: '8px',
-    border: '1px solid #ccc',
-    fontSize: '1rem',
-    boxShadow: '0 2px 5px rgba(0,0,0,0.05)'
-  },
-  button: {
-    padding: '12px 16px',
-    background: '#2e7d32',
-    color: '#fff',
-    border: 'none',
-    borderRadius: '8px',
-    fontSize: '1rem',
-    cursor: 'pointer',
-    transition: 'background 0.2s'
-  }
-};
 
 export default AddMentor;

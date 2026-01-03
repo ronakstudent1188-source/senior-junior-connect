@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { db } from "../firebase";
 import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
-import { baseStyles as styles } from "../styles";  // ✅ import shared styles
+import "../styles/leaderboard.css"; // ✅ external CSS
 
 function Leaderboard() {
   const [mentors, setMentors] = useState([]);
@@ -20,14 +20,14 @@ function Leaderboard() {
   }, []);
 
   return (
-    <div style={styles.page}>
-      <h2 style={styles.title}>College Elites</h2>
-      <div style={styles.grid}>
+    <div className="leaderboard-page">
+      <h2 className="leaderboard-title">College Elites</h2>
+      <div className="leaderboard-grid">
         {mentors.map((m) => (
-          <div key={m.id} style={styles.card}>
-            <h3 style={styles.name}>#{m.rank} {m.name}</h3>
-            <span style={styles.badge}>{m.badge}</span>
-            <p style={styles.meta}>
+          <div key={m.id} className="leaderboard-card">
+            <h3 className="leaderboard-name">#{m.rank} {m.name}</h3>
+            <span className="leaderboard-badge">{m.badge}</span>
+            <p className="leaderboard-meta">
               ⭐ {m.rating} • 🧑‍🤝‍🧑 Mentees: {m.mentees}
             </p>
           </div>
