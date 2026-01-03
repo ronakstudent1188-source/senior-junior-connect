@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { db } from '../firebase'
-import { collection, getDocs } from 'firebase/firestore'
+import { collection, onSnapshot } from 'firebase/firestore'
 
 function Home() {
   const [profiles, setProfiles] = useState([])
@@ -11,34 +11,37 @@ function Home() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  // 🔥 Fetch profiles from Firestore
+  // 🔥 Real-time fetch from Firestore
   useEffect(() => {
-    const fetchProfiles = async () => {
-      try {
-        setLoading(true)
-        const snapshot = await getDocs(collection(db, 'profiles'))
-        const data = snapshot.docs.map(doc => ({
-          id: doc.id,
-          name: doc.data().name || 'Unknown',
-          dept: doc.data().dept || 'General',
-          skill: doc.data().skill || '',
-          rating: Number(doc.data().rating || 0),
-          slots: Number(doc.data().slots || 0),
-        }))
+    const unsub = onSnapshot(
+      collection(db, 'profiles'),
+      (snapshot) => {
+        const data = snapshot.docs.map(doc => {
+          const d = doc.data()
+          return {
+            id: doc.id,
+            name: d.name ?? 'Unknown',
+            dept: d.dept ?? 'General',
+            skill: d.skill ?? '',
+            rating: Number(d.rating ?? 0),
+            slots: Number(d.slots ?? 0),
+          }
+        })
         setProfiles(data)
-      } catch (err) {
+        setLoading(false)
+      },
+      (err) => {
         console.error('Error fetching profiles:', err)
         setError('Could not load profiles. Check Firestore setup.')
-      } finally {
         setLoading(false)
       }
-    }
-    fetchProfiles()
+    )
+    return () => unsub()
   }, [])
 
   // 🔥 Build department dropdown dynamically
   const departments = useMemo(() => {
-    const set = new Set(profiles.map(p => p.dept))
+    const set = new Set(profiles.map(p => p.dept).filter(Boolean))
     return ['All', ...Array.from(set)]
   }, [profiles])
 
