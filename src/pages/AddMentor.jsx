@@ -5,8 +5,11 @@ import { collection, addDoc } from "firebase/firestore";
 function AddMentor() {
   const [form, setForm] = useState({
     name: "",
-    badge: "",
+    dept: "",
+    skill: "",
     rating: "",
+    slots: "",
+    badge: "",
     mentees: ""
   });
 
@@ -17,14 +20,33 @@ function AddMentor() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      // ✅ Write to profiles (for Homepage)
+      await addDoc(collection(db, "profiles"), {
+        name: form.name,
+        dept: form.dept,
+        skill: form.skill,
+        rating: parseFloat(form.rating),
+        slots: parseInt(form.slots)
+      });
+
+      // ✅ Write to leaderboard (for Leaderboard)
       await addDoc(collection(db, "leaderboard"), {
         name: form.name,
         badge: form.badge,
         rating: parseFloat(form.rating),
         mentees: parseInt(form.mentees)
       });
+
       alert("✅ Mentor added successfully!");
-      setForm({ name: "", badge: "", rating: "", mentees: "" });
+      setForm({
+        name: "",
+        dept: "",
+        skill: "",
+        rating: "",
+        slots: "",
+        badge: "",
+        mentees: ""
+      });
     } catch (error) {
       console.error("❌ Error adding mentor:", error);
     }
@@ -43,9 +65,17 @@ function AddMentor() {
           style={styles.input}
         />
         <input
-          name="badge"
-          placeholder="Badge"
-          value={form.badge}
+          name="dept"
+          placeholder="Department"
+          value={form.dept}
+          onChange={handleChange}
+          required
+          style={styles.input}
+        />
+        <input
+          name="skill"
+          placeholder="Skill"
+          value={form.skill}
           onChange={handleChange}
           required
           style={styles.input}
@@ -56,6 +86,23 @@ function AddMentor() {
           step="0.1"
           placeholder="Rating"
           value={form.rating}
+          onChange={handleChange}
+          required
+          style={styles.input}
+        />
+        <input
+          name="slots"
+          type="number"
+          placeholder="Slots"
+          value={form.slots}
+          onChange={handleChange}
+          required
+          style={styles.input}
+        />
+        <input
+          name="badge"
+          placeholder="Badge"
+          value={form.badge}
           onChange={handleChange}
           required
           style={styles.input}
