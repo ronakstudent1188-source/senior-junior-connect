@@ -25,10 +25,10 @@ function Navbar() {
   return (
     <nav style={styles.nav}>
       <div style={styles.left}>
-        <Link to="/" style={styles.link}>Home</Link>
+        <Link to="/home" style={styles.link}>Home</Link>
         <Link to="/login" style={styles.link}>Login</Link>
         <Link to="/leaderboard" style={styles.link}>Leaderboard</Link>
-        <Link to="/add-mentor" style={styles.link}>Add Mentor</Link>
+        <Link to="/addmentor" style={styles.link}>AddMentor</Link>
       </div>
 
       <div style={styles.right}>
