@@ -49,26 +49,28 @@ function SignupDoubleAuth() {
       }
 
       // Officials → generate OTP and pause
-      if (isOfficial) {
-        const code = Math.floor(100000 + Math.random() * 900000);
-        setOtpCode(String(code));
-        setOtpExpires(Date.now() + 2 * 60 * 1000);
-        setOtpRequested(true);
-        alert(`Your OTP: ${code}`);
-        return;
-      }
+     // After email match, before Firestore save/navigate
+if (isOfficial) {
+  const code = Math.floor(100000 + Math.random() * 900000);
+  setOtpCode(String(code));
+  setOtpExpires(Date.now() + 2 * 60 * 1000); // 2 minutes
+  setOtpRequested(true);
+  alert(`Your OTP: ${code}`);
+  return; // officials stop here, wait for OTP
+}
 
-      // Students → save immediately
-      await setDoc(doc(db, "users", user.uid), {
-        email: user.email,
-        name: user.displayName,
-        role: "student",
-        createdAt: serverTimestamp(),
-      });
+// Students → save immediately
+await setDoc(doc(db, "users", user.uid), {
+  email: user.email,
+  name: user.displayName,
+  role: "student",
+  createdAt: serverTimestamp(),
+});
 
-      console.log("User saved to Firestore:", user.email);
-      setStatus("allowed");
-      navigate("/home");
+console.log("User saved to Firestore:", user.email);
+setStatus("allowed");
+navigate("/home");
+
     } catch (error) {
       console.error("Google Auth Error:", error);
       setStatus("error");
