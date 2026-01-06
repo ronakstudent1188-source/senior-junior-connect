@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { db } from "../firebase";
 import { collection, addDoc } from "firebase/firestore";
+import { getAuth, signOut } from "firebase/auth";
+import { useNavigate } from "react-router-dom";
 import "../styles/addmentor.css"; // ✅ external CSS
 
 function AddMentor() {
@@ -13,6 +15,8 @@ function AddMentor() {
     badge: "",
     mentees: ""
   });
+
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -53,9 +57,23 @@ function AddMentor() {
     }
   };
 
+  // 🔹 Logout for employees (since no Navbar)
+  const handleLogout = async () => {
+    try {
+      await signOut(getAuth());
+      navigate("/login");
+    } catch (err) {
+      console.error("Logout error:", err);
+    }
+  };
+
   return (
     <div className="mentor-page">
-      <h2 className="mentor-title">Add Mentor</h2>
+      <div className="mentor-header">
+        <h2 className="mentor-title">Add Mentor</h2>
+        <button onClick={handleLogout} className="logout-btn">Logout</button>
+      </div>
+
       <form onSubmit={handleSubmit} className="mentor-form">
         <input
           name="name"

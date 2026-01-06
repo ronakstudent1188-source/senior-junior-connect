@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 import "./styles/global.css";
 import "./styles/navbar.css";
 import "./styles/auth.css";
+import SeniorDashboard from "./pages/SeniorDashboard";
 
 function App() {
   const [user, setUser] = useState(null);
@@ -39,27 +40,39 @@ function App() {
 
   return (
     <>
-      {/* ✅ Only show Navbar if user exists AND auth check is done */}
-      {!loading && user && role && <Navbar />}
-
-
+     {/* ✅ Only show Navbar for students */}
+{!loading && user && role === "student" && <Navbar role={role} />}
       <Routes>
-        <Route path="/" element={<SignupDoubleAuth />} />
-        <Route path="/login" element={<SignupDoubleAuth />} />
+  {/* Auth routes */}
+  <Route path="/" element={<SignupDoubleAuth />} />
+  <Route path="/login" element={<SignupDoubleAuth />} />
 
-        <Route path="/home" element={<Home />} />
-        <Route path="/leaderboard" element={<Leaderboard />} />
+  {/* Students only */}
+  <Route
+    path="/home"
+    element={role === "student" ? <Home /> : <Navigate to="/login" />}
+  />
+  <Route
+    path="/leaderboard"
+    element={role === "student" ? <Leaderboard /> : <Navigate to="/login" />}
+  />
 
-        {/* ✅ Officials only: AddMentor */}
-        <Route
-          path="/addmentor"
-          element={
-            role === "employee" ? <AddMentor /> : <Navigate to="/home" />
-          }
-        />
+  {/* Seniors only */}
+  <Route
+    path="/senior-dashboard"
+    element={role === "senior" ? <SeniorDashboard /> : <Navigate to="/login" />}
+  />
 
-        <Route path="/experimental-users" element={<UserList />} />
-      </Routes>
+  {/* Employees only */}
+  <Route
+    path="/addmentor"
+    element={role === "employee" ? <AddMentor /> : <Navigate to="/login" />}
+  />
+
+  {/* Experimental route */}
+  <Route path="/experimental-users" element={<UserList />} />
+</Routes>
+
     </>
   );
 }

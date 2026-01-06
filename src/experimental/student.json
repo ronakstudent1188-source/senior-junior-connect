@@ -3,11 +3,16 @@
     "alice@example.com",
     "bob@example.com",
     "charlie@example.com",
-    "ronakmathur04@gmail.com",
-    "umangmathur25@gmail.com"
+    "ronakmathur04@gmail.com"
   ],
   "employeeEmails": [
     "arvindsarup144@gmail.com",
     "ronakstudent1188@gmail.com"
+  ],
+  "seniorEmails": [
+    "senior1@gmail.com",
+    "senior2@gmail.com",
+    "umang256mathur@gmail.com",
+    "umangmathur25@gmail.com"
   ]
 }

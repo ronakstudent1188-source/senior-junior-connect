@@ -10,6 +10,7 @@ function SignupDoubleAuth() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState("");
   const [isOfficial, setIsOfficial] = useState(false);
+  const [isSenior, setIsSenior] = useState(false); // ✅ new senior checkbox
   const [otpCode, setOtpCode] = useState("");
   const [otpInput, setOtpInput] = useState("");
   const [otpExpires, setOtpExpires] = useState(null);
@@ -21,16 +22,23 @@ function SignupDoubleAuth() {
 
     // Step 1: Check whitelist
     if (isOfficial) {
-      if (!whitelist.employeeEmails.includes(typedEmail)) {
-        setStatus("blocked");
-        return;
-      }
-    } else {
-      if (!whitelist.allowedEmails.includes(typedEmail)) {
-        setStatus("blocked");
-        return;
-      }
-    }
+  if (!whitelist.employeeEmails.includes(typedEmail)) {
+    setStatus("blocked");
+    return;
+  }
+} else if (isSenior) {
+  if (!whitelist.seniorEmails.includes(typedEmail)) {
+    setStatus("blocked");
+    return;
+  }
+} else {
+  if (!whitelist.allowedEmails.includes(typedEmail)) {
+    setStatus("blocked");
+    return;
+  }
+}
+
+
 
     try {
       const auth = getAuth();
@@ -49,27 +57,33 @@ function SignupDoubleAuth() {
       }
 
       // Officials → generate OTP and pause
-     // After email match, before Firestore save/navigate
-if (isOfficial) {
-  const code = Math.floor(100000 + Math.random() * 900000);
-  setOtpCode(String(code));
-  setOtpExpires(Date.now() + 2 * 60 * 1000); // 2 minutes
-  setOtpRequested(true);
-  alert(`Your OTP: ${code}`);
-  return; // officials stop here, wait for OTP
-}
+      if (isOfficial) {
+        const code = Math.floor(100000 + Math.random() * 900000);
+        setOtpCode(String(code));
+        setOtpExpires(Date.now() + 2 * 60 * 1000); // 2 minutes
+        setOtpRequested(true);
+        alert(`Your OTP: ${code}`);
+        return; // officials stop here, wait for OTP
+      }
 
-// Students → save immediately
+
+   // Students or Seniors → save immediately
 await setDoc(doc(db, "users", user.uid), {
   email: user.email,
   name: user.displayName,
-  role: "student",
+  role: isSenior ? "senior" : "student", // ✅ senior role if checked
   createdAt: serverTimestamp(),
 });
 
 console.log("User saved to Firestore:", user.email);
 setStatus("allowed");
-navigate("/home");
+
+// ✅ Navigate based on role
+if (isSenior) {
+  navigate("/senior-dashboard"); // seniors go to their dashboard
+} else {
+  navigate("/home"); // students go to home
+}
 
     } catch (error) {
       console.error("Google Auth Error:", error);
@@ -129,6 +143,15 @@ navigate("/home");
             onChange={(e) => setIsOfficial(e.target.checked)}
           />
           I am a college official
+        </label>
+
+        <label className="auth-checkbox">
+          <input
+            type="checkbox"
+            checked={isSenior}
+            onChange={(e) => setIsSenior(e.target.checked)}
+          />
+          I am a senior
         </label>
 
         {isOfficial && otpRequested && (

@@ -1,0 +1,31 @@
+/* src/styles/senior.css */
+
+.senior-dashboard {
+  padding: 20px;
+}
+
+.request-card {
+  border: 1px solid #ddd;
+  padding: 12px;
+  margin-bottom: 10px;
+  border-radius: 6px;
+  background: #f9f9f9;
+}
+
+.request-card p {
+  margin: 4px 0;
+}
+
+.request-card button {
+  margin-right: 8px;
+  padding: 6px 12px;
+  border: none;
+  background: #007bff;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.request-card button:hover {
+  background: #0056b3;
+}

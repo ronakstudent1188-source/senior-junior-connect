@@ -1,0 +1,16 @@
+{
+  "seniors": [
+    { "id": "1", "name": "Senior A", "badge": "College Elite", "averageRating": 4.8, "ratingCount": 12, "ratingSum": 57.6, "mentees": 12 },
+    { "id": "2", "name": "Senior B", "badge": "DSA Master", "averageRating": 4.7, "ratingCount": 10, "ratingSum": 47.0, "mentees": 10 },
+    { "id": "3", "name": "Senior C", "badge": "Resume Guru", "averageRating": 4.6, "ratingCount": 9,  "ratingSum": 41.4, "mentees": 9 },
+    { "id": "4", "name": "Senior D", "badge": "Viva Slayer", "averageRating": 4.5, "ratingCount": 8,  "ratingSum": 36.0, "mentees": 8 },
+    { "id": "5", "name": "Senior E", "badge": "Hackathon Hero", "averageRating": 4.9, "ratingCount": 15, "ratingSum": 73.5, "mentees": 15 },
+    { "id": "6", "name": "Senior F", "badge": "Startup Whisperer", "averageRating": 4.4, "ratingCount": 7,  "ratingSum": 30.8, "mentees": 7 },
+    { "id": "7", "name": "Senior G", "badge": "AI Pathfinder", "averageRating": 4.6, "ratingCount": 11, "ratingSum": 50.6, "mentees": 11 },
+    { "id": "8", "name": "Senior H", "badge": "System Design Pro", "averageRating": 4.3, "ratingCount": 6,  "ratingSum": 25.8, "mentees": 6 },
+    { "id": "9", "name": "Senior I", "badge": "Internship Magnet", "averageRating": 4.7, "ratingCount": 13, "ratingSum": 61.1, "mentees": 13 },
+    { "id": "10", "name": "Senior J", "badge": "Placement Wizard", "averageRating": 4.5, "ratingCount": 10, "ratingSum": 45.0, "mentees": 10 },
+    { "id": "11", "name": "Senior K", "badge": "ML Mentor", "averageRating": 4.6, "ratingCount": 9,  "ratingSum": 41.4, "mentees": 9 },
+    { "id": "12", "name": "Senior L", "badge": "Cloud Commander", "averageRating": 4.2, "ratingCount": 5,  "ratingSum": 21.0, "mentees": 5 }
+  ]
+}
