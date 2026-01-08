@@ -32,6 +32,7 @@ function Home() {
             skill: d.skill ?? "",
             rating: Number(d.rating ?? 0),
             slots: Number(d.slots ?? 0),
+            uid: d.uid ?? null   // ✅ include UID from Firestore
           };
         });
         setProfiles(data);
@@ -67,13 +68,28 @@ function Home() {
   }, [query, dept, minRating, profiles]);
 
   // 🔹 Handle request guidance
-  const handleRequest = async (id) => { const profile = profiles.find((p) => p.id === id); if (!profile) return; const used = requests[id] || 0; if (used >= profile.slots) { alert(`No slots left for ${profile.name}. Try another senior.`); return; } const auth = getAuth(); const currentUser = auth.currentUser; if (!currentUser) { alert("You must be logged in to request guidance"); return; }
+  const handleRequest = async (id) => {
+    const profile = profiles.find((p) => p.id === id);
+    if (!profile) return;
+
+    const used = requests[id] || 0;
+    if (used >= profile.slots) {
+      alert(`No slots left for ${profile.name}. Try another senior.`);
+      return;
+    }
+
+    const auth = getAuth();
+    const currentUser = auth.currentUser;
+    if (!currentUser) {
+      alert("You must be logged in to request guidance");
+      return;
+    }
 
     try {
       // Write request into Firestore
       await addDoc(collection(db, "requests"), {
-        juniorId: currentUser.uid, // replace with actual logged-in junior UID
-        seniorId: id,
+        juniorId: currentUser.uid,
+        seniorId: profile.uid,   // ✅ use UID instead of id
         topic: "General Guidance",
         status: "pending",
         createdAt: serverTimestamp(),

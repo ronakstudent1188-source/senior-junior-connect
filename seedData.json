@@ -11,6 +11,7 @@
     { "id": "9", "name": "Senior I", "badge": "Internship Magnet", "averageRating": 4.7, "ratingCount": 13, "ratingSum": 61.1, "mentees": 13 },
     { "id": "10", "name": "Senior J", "badge": "Placement Wizard", "averageRating": 4.5, "ratingCount": 10, "ratingSum": 45.0, "mentees": 10 },
     { "id": "11", "name": "Senior K", "badge": "ML Mentor", "averageRating": 4.6, "ratingCount": 9,  "ratingSum": 41.4, "mentees": 9 },
-    { "id": "12", "name": "Senior L", "badge": "Cloud Commander", "averageRating": 4.2, "ratingCount": 5,  "ratingSum": 21.0, "mentees": 5 }
+    { "id": "12", "name": "Senior L", "badge": "Cloud Commander", "averageRating": 4.2, "ratingCount": 5,  "ratingSum": 21.0, "mentees": 5 },
+    { "id": "13", "name": "Umang Mathur", "badge": "Power Systems Mentor", "averageRating": 4.5, "ratingCount": 1, "ratingSum": 4.5, "mentees": 1 }
   ]
 }

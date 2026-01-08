@@ -4,9 +4,11 @@ import {
   collection,
   onSnapshot,
   updateDoc,
-  doc
+  doc,
+  serverTimestamp,
+  addDoc
 } from "firebase/firestore";
-import "../styles/senior.css"; // optional CSS
+import "../styles/senior.css";
 import { getAuth, signOut } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
 
@@ -14,11 +16,11 @@ function SeniorDashboard() {
   const [requests, setRequests] = useState([]);
   const navigate = useNavigate();
 
-  // 🔹 Listen to requests collection
+  // 🔹 Listen to requests collection, filtered by logged-in senior
   useEffect(() => {
     const auth = getAuth();
     const currentUser = auth.currentUser;
-    if (!currentUser) return; // safety check
+    if (!currentUser) return;
 
     const unsub = onSnapshot(collection(db, "requests"), (snapshot) => {
       const data = snapshot.docs
@@ -26,18 +28,35 @@ function SeniorDashboard() {
           id: docSnap.id,
           ...docSnap.data(),
         }))
-        .filter((req) => req.seniorId === currentUser.uid); // ✅ filter by senior
+        .filter((req) => req.seniorId === currentUser.uid);
       setRequests(data);
     });
+
     return () => unsub();
   }, []);
 
-  // 🔹 Update request status
-  const handleUpdate = async (requestId, newStatus) => {
+  // 🔹 Update request status with timestamps
+  const handleUpdate = async (req, newStatus) => {
     try {
-      await updateDoc(doc(db, "requests", requestId), {
-        status: newStatus,
-      });
+      const updateData = { status: newStatus };
+
+      if (newStatus === "accepted") {
+        updateData.acceptedAt = serverTimestamp();
+      }
+      if (newStatus === "completed") {
+        updateData.completedAt = serverTimestamp();
+
+        // ✅ Log into sessions collection
+        await addDoc(collection(db, "sessions"), {
+          seniorId: req.seniorId,
+          juniorId: req.juniorId,
+          topic: req.topic,
+          requestId: req.id,
+          completedAt: serverTimestamp()
+        });
+      }
+
+      await updateDoc(doc(db, "requests", req.id), updateData);
       alert(`Request marked as ${newStatus}`);
     } catch (err) {
       console.error("Error updating request:", err);
@@ -45,7 +64,7 @@ function SeniorDashboard() {
     }
   };
 
-  // 🔹 Logout for seniors (since no Navbar)
+  // 🔹 Logout for seniors
   const handleLogout = async () => {
     try {
       await signOut(getAuth());
@@ -71,12 +90,18 @@ function SeniorDashboard() {
               <p><strong>Junior:</strong> {req.juniorId}</p>
               <p><strong>Topic:</strong> {req.topic}</p>
               <p><strong>Status:</strong> {req.status}</p>
-              <button onClick={() => handleUpdate(req.id, "accepted")}>
-                Accept
-              </button>
-              <button onClick={() => handleUpdate(req.id, "completed")}>
-                Complete
-              </button>
+
+              {req.status === "pending" && (
+                <button onClick={() => handleUpdate(req, "accepted")}>
+                  Accept
+                </button>
+              )}
+
+              {req.status === "accepted" && (
+                <button onClick={() => handleUpdate(req, "completed")}>
+                  Complete
+                </button>
+              )}
             </li>
           ))}
         </ul>

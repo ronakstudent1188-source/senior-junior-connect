@@ -10,5 +10,6 @@
   { "id": 9, "name": "Senior I", "dept": "CSE", "skill": "System Design + Low-Level Architecture", "rating": 4.7, "slots": 3 },
   { "id": 10, "name": "Senior J", "dept": "EE", "skill": "Power Systems + Lab Prep", "rating": 4.5, "slots": 2 },
   { "id": 11, "name": "Senior K", "dept": "CSE", "skill": "Competitive Programming + Codeforces", "rating": 4.8, "slots": 4 },
-  { "id": 12, "name": "Senior L", "dept": "MBA", "skill": "Presentation Skills + Case Studies", "rating": 4.1, "slots": 3 }
+  { "id": 12, "name": "Senior L", "dept": "MBA", "skill": "Presentation Skills + Case Studies", "rating": 4.1, "slots": 3 },
+  { "id": 13, "name": "Umang Mathur", "dept": "EE", "skill": "Power Systems + Lab Prep", "rating": 4.5, "slots": 3 }
 ]
