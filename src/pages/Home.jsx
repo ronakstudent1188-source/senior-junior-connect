@@ -67,15 +67,7 @@ function Home() {
   }, [query, dept, minRating, profiles]);
 
   // 🔹 Handle request guidance
-  const handleRequest = async (id) => {
-    const profile = profiles.find((p) => p.id === id);
-    if (!profile) return;
-
-    const used = requests[id] || 0;
-    if (used >= profile.slots) {
-      alert(`No slots left for ${profile.name}. Try another senior.`);
-      return;
-    }
+  const handleRequest = async (id) => { const profile = profiles.find((p) => p.id === id); if (!profile) return; const used = requests[id] || 0; if (used >= profile.slots) { alert(`No slots left for ${profile.name}. Try another senior.`); return; } const auth = getAuth(); const currentUser = auth.currentUser; if (!currentUser) { alert("You must be logged in to request guidance"); return; }
 
     try {
       // Write request into Firestore
