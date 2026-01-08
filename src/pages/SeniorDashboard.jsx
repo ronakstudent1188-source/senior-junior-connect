@@ -12,6 +12,7 @@ import {
 import "../styles/senior.css";
 import { getAuth, signOut } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
+import { query, where, getDocs } from "firebase/firestore";
 
 function SeniorDashboard() {
   const [requests, setRequests] = useState([]);
@@ -38,37 +39,44 @@ function SeniorDashboard() {
 
   // 🔹 Update request status with timestamps
   const handleUpdate = async (req, newStatus) => {
-    try {
-      const updateData = { status: newStatus };
+  try {
+    const updateData = { status: newStatus };
 
-      if (newStatus === "accepted") {
-        updateData.acceptedAt = serverTimestamp();
-      }
-      if (newStatus === "completed") {
-        updateData.completedAt = serverTimestamp();
+    if (newStatus === "accepted") {
+      updateData.acceptedAt = serverTimestamp();
+    }
 
-        // ✅ Log into sessions collection
-        await addDoc(collection(db, "sessions"), {
-          seniorId: req.seniorId,
-          juniorId: req.juniorId,
-          topic: req.topic,
-          requestId: req.id,
-          completedAt: serverTimestamp()
+    if (newStatus === "completed") {
+      updateData.completedAt = serverTimestamp();
+
+      // ✅ Log into sessions collection
+      await addDoc(collection(db, "sessions"), {
+        seniorId: req.seniorId,
+        juniorId: req.juniorId,
+        topic: req.topic,
+        requestId: req.id,
+        completedAt: serverTimestamp()
+      });
+
+      // ✅ Safely update leaderboard using query
+      if (req.seniorId) {
+        const q = query(collection(db, "leaderboard"), where("seniorId", "==", req.seniorId));
+        const snap = await getDocs(q);
+        snap.forEach(async (docSnap) => {
+          await updateDoc(docSnap.ref, { mentees: increment(1) });
         });
       }
-if (req.seniorId) {
-  await updateDoc(doc(db, "leaderboard", req.seniorId), {
-    mentees: increment(1)
-  });
-}
-
-      await updateDoc(doc(db, "requests", req.id), updateData);
-      alert(`Request marked as ${newStatus}`);
-    } catch (err) {
-      console.error("Error updating request:", err);
-      alert("Failed to update status");
     }
-  };
+
+    // ✅ Always update request status last
+    await updateDoc(doc(db, "requests", req.id), updateData);
+    alert(`Request marked as ${newStatus}`);
+  } catch (err) {
+    console.error("Error updating request:", err);
+    alert("Failed to update status");
+  }
+};
+
 
   // 🔹 Logout for seniors
   const handleLogout = async () => {
