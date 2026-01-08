@@ -6,7 +6,8 @@ import {
   updateDoc,
   doc,
   serverTimestamp,
-  addDoc
+  addDoc,
+  increment
 } from "firebase/firestore";
 import "../styles/senior.css";
 import { getAuth, signOut } from "firebase/auth";
@@ -55,6 +56,11 @@ function SeniorDashboard() {
           completedAt: serverTimestamp()
         });
       }
+if (req.seniorId) {
+  await updateDoc(doc(db, "leaderboard", req.seniorId), {
+    mentees: increment(1)
+  });
+}
 
       await updateDoc(doc(db, "requests", req.id), updateData);
       alert(`Request marked as ${newStatus}`);
