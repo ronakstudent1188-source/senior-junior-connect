@@ -5,13 +5,14 @@ import { readFileSync } from "fs";
 
 // Paste your Firebase config here
 const firebaseConfig = {
-  apiKey: "AIzaSyDlaz-2UbQLHJSshVzr6swQeg8LYfoMoAc",
-  authDomain: "senior-junior-connect-a4742.firebaseapp.com",
-  projectId: "senior-junior-connect-a4742",
-  storageBucket: "senior-junior-connect-a4742.appspot.com",
-  messagingSenderId: "184388952310",
-  appId: "1:184388952310:web:f9cc433222ff5cd95f4cd7"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID
 };
+
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
