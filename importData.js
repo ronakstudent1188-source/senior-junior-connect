@@ -4,13 +4,14 @@ import fs from "fs";
 
 // ✅ Your Firebase config (same as firebase.js)
 const firebaseConfig = {
-  apiKey: "AIzaSyDlaz-2UbQLHJSshVzr6swQeg8LYfoMoAc",
-  authDomain: "senior-junior-connect-a4742.firebaseapp.com",
-  projectId: "senior-junior-connect-a4742",
-  storageBucket: "senior-junior-connect-a4742.appspot.com",
-  messagingSenderId: "184388952310",
-  appId: "1:184388952310:web:f9cc433222ff5cd95f4cd7"
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
 };
+
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
