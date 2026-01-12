@@ -70,4 +70,3 @@ This branch documents the attempt to integrate **Firebase Functions + SendGrid O
 ## 👤 Author
 **Ronak Mathur**  
 B.Tech CSE @ BIT Mesra | Hackathon participant | Code Crusader 🛡️
-This README emphasizes that the branch is an **exploratory milestone**: you attempted Firebase Functions + SendGrid OTP, documented the blockers, and preserved the work. Judges see proof of effort, recruiters see security hygiene and roadmap clarity.
