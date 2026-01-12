@@ -1,16 +1,70 @@
-# React + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# 🔐 Double Authentication Progress Branch
 
-Currently, two official plugins are available:
+## Overview
+This branch advances the mentorship platform’s **double authentication system** while improving security in utility scripts. It ensures progressive, role‑based access control with OTP verification for officials, immediate role assignment for students, and secure handling of profile uploads via environment variables. Built for hackathon demos and recruiter‑ready hygiene, it highlights both innovation and maintainability.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+---
 
-## React Compiler
+## ✨ Features
+- 🔒 **Officials**: OTP verification required before role is set
+- 🚫 **Navbar hidden** until Firestore role is confirmed (prevents premature access)
+- 🎓 **Students**: role saved immediately, Navbar shows after Google sign‑in
+- 🔐 **AddMentor route protected** by Firestore role (employee only)
+- 🛡️ **Secure refactor**: `uploadProfiles.js` now uses environment variables instead of hardcoded values
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## 📜 Commit Saga
+- **`refactor: secure uploadProfiles.js with env variables`**  
+  → Migrated profile upload logic to use environment variables, eliminating hardcoded secrets.
+- **`🔒 Refined double authentication flow`**  
+  → Officials now require OTP verification, students gain immediate access, and routes are role‑protected.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+---
+
+## ⚙️ Setup Instructions
+1. Clone the repository:
+   ```bash
+   git clone <repo-url>
+   cd react-crash-2024
+   git checkout double-auth-progress
+   ```
+2. Create a `.env` file at project root:
+   ```env
+   VITE_FIREBASE_API_KEY=your-key
+   VITE_FIREBASE_AUTH_DOMAIN=your-domain
+   VITE_FIREBASE_PROJECT_ID=your-project-id
+   VITE_FIREBASE_STORAGE_BUCKET=your-bucket
+   VITE_FIREBASE_MESSAGING_SENDER_ID=your-sender-id
+   VITE_FIREBASE_APP_ID=your-app-id
+   ```
+3. Install dependencies:
+   ```bash
+   npm install
+   ```
+4. Run the development server:
+   ```bash
+   npm run dev
+   ```
+
+---
+
+## 🛡️ Security & Hygiene
+- OTP verification ensures officials cannot bypass role assignment
+- Firestore role confirmation prevents premature UI access
+- `.env` variables used for recruiter‑ready hygiene
+- Secure refactor of `uploadProfiles.js` removes hardcoded secrets
+
+---
+
+## 🗺️ Roadmap
+- 📊 Add dashboards for seniors and officials
+- 📧 Integrate OTP/email delivery via Firebase Functions or SendGrid
+- 🛠️ Continue refining role‑based routing and secure utilities
+
+---
+
+## 👤 Author
+**Ronak Mathur**  
+B.Tech CSE @ BIT Mesra | Hackathon participant | Code Crusader 🛡️
