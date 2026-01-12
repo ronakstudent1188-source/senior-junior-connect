@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import whitelist from "./student.json";
-import { getAuth, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { auth, provider, db } from "../firebase"; // ✅ shared instances
+import { signInWithPopup } from "firebase/auth";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
-import { db } from "../firebase";
 import "../styles/auth.css";
 
 function SignupDoubleAuth() {
@@ -48,8 +48,6 @@ function SignupDoubleAuth() {
     }
 
     try {
-      const auth = getAuth();
-      const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
       const googleEmail = user.email.toLowerCase();
@@ -104,7 +102,6 @@ function SignupDoubleAuth() {
     }
 
     try {
-      const auth = getAuth();
       const user = auth.currentUser;
       await setDoc(doc(db, "users", user.uid), {
         email: user.email,
@@ -112,6 +109,10 @@ function SignupDoubleAuth() {
         role: "employee",
         createdAt: serverTimestamp(),
       });
+
+      setOtpCode("");
+      setOtpInput("");
+      setOtpRequested(false);
       setStatus("allowed");
       navigate("/addmentor");
     } catch (err) {

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { db } from "../firebase";
+import { db, auth } from "../firebase"; // ✅ import shared auth
 import {
   collection,
   onSnapshot,
@@ -7,12 +7,14 @@ import {
   doc,
   serverTimestamp,
   addDoc,
-  increment
+  increment,
+  query,
+  where,
+  getDocs
 } from "firebase/firestore";
 import "../styles/senior.css";
-import { getAuth, signOut } from "firebase/auth";
+import { signOut } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
-import { query, where, getDocs } from "firebase/firestore";
 
 function SeniorDashboard() {
   const [requests, setRequests] = useState([]);
@@ -20,8 +22,7 @@ function SeniorDashboard() {
 
   // 🔹 Listen to requests collection, filtered by logged-in senior
   useEffect(() => {
-    const auth = getAuth();
-    const currentUser = auth.currentUser;
+    const currentUser = auth.currentUser; // ✅ use shared auth
     if (!currentUser) return;
 
     const unsub = onSnapshot(collection(db, "requests"), (snapshot) => {
@@ -39,49 +40,48 @@ function SeniorDashboard() {
 
   // 🔹 Update request status with timestamps
   const handleUpdate = async (req, newStatus) => {
-  try {
-    const updateData = { status: newStatus };
+    try {
+      const updateData = { status: newStatus };
 
-    if (newStatus === "accepted") {
-      updateData.acceptedAt = serverTimestamp();
-    }
-
-    if (newStatus === "completed") {
-      updateData.completedAt = serverTimestamp();
-
-      // ✅ Log into sessions collection
-      await addDoc(collection(db, "sessions"), {
-        seniorId: req.seniorId,
-        juniorId: req.juniorId,
-        topic: req.topic,
-        requestId: req.id,
-        completedAt: serverTimestamp()
-      });
-
-      // ✅ Safely update leaderboard using query
-      if (req.seniorId) {
-        const q = query(collection(db, "leaderboard"), where("seniorId", "==", req.seniorId));
-        const snap = await getDocs(q);
-        snap.forEach(async (docSnap) => {
-          await updateDoc(docSnap.ref, { mentees: increment(1) });
-        });
+      if (newStatus === "accepted") {
+        updateData.acceptedAt = serverTimestamp();
       }
+
+      if (newStatus === "completed") {
+        updateData.completedAt = serverTimestamp();
+
+        // ✅ Log into sessions collection
+        await addDoc(collection(db, "sessions"), {
+          seniorId: req.seniorId,
+          juniorId: req.juniorId,
+          topic: req.topic,
+          requestId: req.id,
+          completedAt: serverTimestamp()
+        });
+
+        // ✅ Safely update leaderboard using query
+        if (req.seniorId) {
+          const q = query(collection(db, "leaderboard"), where("seniorId", "==", req.seniorId));
+          const snap = await getDocs(q);
+          snap.forEach(async (docSnap) => {
+            await updateDoc(docSnap.ref, { mentees: increment(1) });
+          });
+        }
+      }
+
+      // ✅ Always update request status last
+      await updateDoc(doc(db, "requests", req.id), updateData);
+      alert(`Request marked as ${newStatus}`);
+    } catch (err) {
+      console.error("Error updating request:", err);
+      alert("Failed to update status");
     }
-
-    // ✅ Always update request status last
-    await updateDoc(doc(db, "requests", req.id), updateData);
-    alert(`Request marked as ${newStatus}`);
-  } catch (err) {
-    console.error("Error updating request:", err);
-    alert("Failed to update status");
-  }
-};
-
+  };
 
   // 🔹 Logout for seniors
   const handleLogout = async () => {
     try {
-      await signOut(getAuth());
+      await signOut(auth); // ✅ use shared auth
       navigate("/login");
     } catch (err) {
       console.error("Logout error:", err);

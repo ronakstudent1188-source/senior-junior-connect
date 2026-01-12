@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { db } from "../firebase";
+import { db, auth } from "../firebase"; // ✅ shared auth instance
 import { collection, addDoc } from "firebase/firestore";
-import { getAuth, signOut } from "firebase/auth";
+import { signOut } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
-import "../styles/addmentor.css"; // ✅ external CSS
+import "../styles/addmentor.css";
 
 function AddMentor() {
   const [form, setForm] = useState({
@@ -25,7 +25,6 @@ function AddMentor() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      // ✅ Write to profiles (for Homepage)
       await addDoc(collection(db, "profiles"), {
         name: form.name,
         dept: form.dept,
@@ -34,7 +33,6 @@ function AddMentor() {
         slots: parseInt(form.slots)
       });
 
-      // ✅ Write to leaderboard (for Leaderboard)
       await addDoc(collection(db, "leaderboard"), {
         name: form.name,
         badge: form.badge,
@@ -57,16 +55,14 @@ function AddMentor() {
     }
   };
 
-  // 🔹 Logout for employees (since no Navbar)
- const handleLogout = async () => {
-  try {
-    const auth = getAuth();
-    await signOut(auth);
-    window.location.href = "/login";
-  } catch (err) {
-    console.error("Logout error:", err);
-  }
-};
+  const handleLogout = async () => {
+    try {
+      await signOut(auth); // ✅ shared instance
+      window.location.href = "/login";
+    } catch (err) {
+      console.error("Logout error:", err);
+    }
+  };
 
   return (
     <div className="mentor-page">

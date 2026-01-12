@@ -1,13 +1,12 @@
 import { useState, useEffect, useMemo } from "react";
-import { db } from "../firebase";
+import { db, auth } from "../firebase"; // ✅ shared auth instance
 import {
   collection,
   onSnapshot,
   addDoc,
   serverTimestamp
 } from "firebase/firestore";
-import "../styles/home.css"; // external CSS
-import { getAuth } from "firebase/auth";
+import "../styles/home.css";
 
 function Home() {
   const [profiles, setProfiles] = useState([]);
@@ -18,7 +17,6 @@ function Home() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // 🔹 Load seniors (profiles) from Firestore
   useEffect(() => {
     const unsub = onSnapshot(
       collection(db, "profiles"),
@@ -32,7 +30,7 @@ function Home() {
             skill: d.skill ?? "",
             rating: Number(d.rating ?? 0),
             slots: Number(d.slots ?? 0),
-            uid: d.uid ?? null   // ✅ include UID from Firestore
+            uid: d.uid ?? null
           };
         });
         setProfiles(data);
@@ -47,13 +45,11 @@ function Home() {
     return () => unsub();
   }, []);
 
-  // 🔹 Departments dropdown
   const departments = useMemo(() => {
     const set = new Set(profiles.map((p) => p.dept).filter(Boolean));
     return ["All", ...Array.from(set)];
   }, [profiles]);
 
-  // 🔹 Filter seniors by search, dept, rating
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const min = Number(minRating) || 0;
@@ -67,7 +63,6 @@ function Home() {
     });
   }, [query, dept, minRating, profiles]);
 
-  // 🔹 Handle request guidance
   const handleRequest = async (id) => {
     const profile = profiles.find((p) => p.id === id);
     if (!profile) return;
@@ -78,7 +73,6 @@ function Home() {
       return;
     }
 
-    const auth = getAuth();
     const currentUser = auth.currentUser;
     if (!currentUser) {
       alert("You must be logged in to request guidance");
@@ -86,10 +80,9 @@ function Home() {
     }
 
     try {
-      // Write request into Firestore
       await addDoc(collection(db, "requests"), {
         juniorId: currentUser.uid,
-        seniorId: profile.uid,   // ✅ use UID instead of id
+        seniorId: profile.uid,
         topic: "General Guidance",
         status: "pending",
         createdAt: serverTimestamp(),
@@ -112,7 +105,6 @@ function Home() {
         </p>
       </header>
 
-      {/* 🔹 Filters */}
       <div className="home-filters">
         <input
           type="text"
@@ -145,7 +137,6 @@ function Home() {
         </select>
       </div>
 
-      {/* 🔹 Profiles grid */}
       {loading && <p className="home-empty">Loading profiles…</p>}
       {error && <p className="home-empty">{error}</p>}
 
