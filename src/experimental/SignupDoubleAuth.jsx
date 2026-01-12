@@ -4,13 +4,13 @@ import whitelist from "./student.json";
 import { getAuth, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../firebase";
-import "../styles/auth.css"; // ✅ external CSS
+import "../styles/auth.css";
 
 function SignupDoubleAuth() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState("");
   const [isOfficial, setIsOfficial] = useState(false);
-  const [isSenior, setIsSenior] = useState(false); // ✅ new senior checkbox
+  const [isSenior, setIsSenior] = useState(false);
   const [otpCode, setOtpCode] = useState("");
   const [otpInput, setOtpInput] = useState("");
   const [otpExpires, setOtpExpires] = useState(null);
@@ -19,36 +19,41 @@ function SignupDoubleAuth() {
 
   const handleSignup = async () => {
     const typedEmail = email.trim().toLowerCase();
+    const isEmployeeEmail = whitelist.employeeEmails.includes(typedEmail);
+    const isSeniorEmail = whitelist.seniorEmails.includes(typedEmail);
+    const isStudentEmail = whitelist.allowedEmails.includes(typedEmail);
 
-    // Step 1: Check whitelist
+    if ((isOfficial && isSenior) || (isOfficial && !isEmployeeEmail) || (isSenior && !isSeniorEmail)) {
+      setStatus("blocked");
+      alert("Invalid role selection for this email.");
+      return;
+    }
+
     if (isOfficial) {
-  if (!whitelist.employeeEmails.includes(typedEmail)) {
-    setStatus("blocked");
-    return;
-  }
-} else if (isSenior) {
-  if (!whitelist.seniorEmails.includes(typedEmail)) {
-    setStatus("blocked");
-    return;
-  }
-} else {
-  if (!whitelist.allowedEmails.includes(typedEmail)) {
-    setStatus("blocked");
-    return;
-  }
-}
-
-
+      if (!isEmployeeEmail) {
+        setStatus("blocked");
+        return;
+      }
+    } else if (isSenior) {
+      if (!isSeniorEmail) {
+        setStatus("blocked");
+        return;
+      }
+    } else {
+      if (!isStudentEmail || isEmployeeEmail || isSeniorEmail) {
+        setStatus("blocked");
+        alert("Only students without checkboxes can log in.");
+        return;
+      }
+    }
 
     try {
       const auth = getAuth();
       const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
-
       const user = result.user;
       const googleEmail = user.email.toLowerCase();
 
-      // Step 2: Compare typed email with Google email
       if (typedEmail !== googleEmail) {
         setStatus("error");
         console.error("Email mismatch: typed vs Google account");
@@ -56,35 +61,30 @@ function SignupDoubleAuth() {
         return;
       }
 
-      // Officials → generate OTP and pause
       if (isOfficial) {
         const code = Math.floor(100000 + Math.random() * 900000);
         setOtpCode(String(code));
-        setOtpExpires(Date.now() + 2 * 60 * 1000); // 2 minutes
+        setOtpExpires(Date.now() + 2 * 60 * 1000);
         setOtpRequested(true);
         alert(`Your OTP: ${code}`);
-        return; // officials stop here, wait for OTP
+        return;
       }
 
+      await setDoc(doc(db, "users", user.uid), {
+        email: user.email,
+        name: user.displayName,
+        role: isSenior ? "senior" : "student",
+        createdAt: serverTimestamp(),
+      });
 
-   // Students or Seniors → save immediately
-await setDoc(doc(db, "users", user.uid), {
-  email: user.email,
-  name: user.displayName,
-  role: isSenior ? "senior" : "student", // ✅ senior role if checked
-  createdAt: serverTimestamp(),
-});
+      console.log("User saved to Firestore:", user.email);
+      setStatus("allowed");
 
-console.log("User saved to Firestore:", user.email);
-setStatus("allowed");
-
-// ✅ Navigate based on role
-if (isSenior) {
-  navigate("/senior-dashboard"); // seniors go to their dashboard
-} else {
-  navigate("/home"); // students go to home
-}
-
+      if (isSenior) {
+        navigate("/senior-dashboard");
+      } else {
+        navigate("/home");
+      }
     } catch (error) {
       console.error("Google Auth Error:", error);
       setStatus("error");

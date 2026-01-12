@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { auth, db } from "../firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
-import "../styles/navbar.css"; // ✅ external CSS
+import "../styles/navbar.css";
 
 function Navbar({ role }) {
   const [user, setUser] = useState(null);
@@ -13,10 +13,10 @@ function Navbar({ role }) {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       if (currentUser) {
         setUser(currentUser);
-        // 🔹 fetch role from Firestore if needed
+        // Optional: fetch role from Firestore if needed
         const userDoc = await getDoc(doc(db, "users", currentUser.uid));
         if (userDoc.exists()) {
-          // role is already passed in as prop, but you could sync here if desired
+          // You can sync role here if needed
         }
       } else {
         setUser(null);
@@ -28,8 +28,10 @@ function Navbar({ role }) {
   const handleLogout = async () => {
     try {
       await signOut(auth);
-      alert("✅ Logged out successfully");
-      navigate("/login");
+      console.log("✅ Firebase sign-out successful");
+
+      // 🔁 Force full reload to reset Firebase Auth state
+      window.location.href = "/login";
     } catch (error) {
       console.error("❌ Logout error:", error);
     }
@@ -38,25 +40,18 @@ function Navbar({ role }) {
   return (
     <nav className="navbar">
       <div className="navbar-left">
-        {/* Students only */}
         {role === "student" && (
           <>
             <Link to="/home" className="navbar-link">Home</Link>
             <Link to="/leaderboard" className="navbar-link">Leaderboard</Link>
           </>
         )}
-
-        {/* Seniors only */}
         {role === "senior" && (
           <Link to="/senior-dashboard" className="navbar-link">Senior Dashboard</Link>
         )}
-
-        {/* Employees only */}
         {role === "employee" && (
           <Link to="/addmentor" className="navbar-link">AddMentor</Link>
         )}
-
-        {/* Guests */}
         {!role && <Link to="/login" className="navbar-link">Login</Link>}
       </div>
 

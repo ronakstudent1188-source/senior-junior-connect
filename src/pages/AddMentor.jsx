@@ -58,14 +58,15 @@ function AddMentor() {
   };
 
   // 🔹 Logout for employees (since no Navbar)
-  const handleLogout = async () => {
-    try {
-      await signOut(getAuth());
-      navigate("/login");
-    } catch (err) {
-      console.error("Logout error:", err);
-    }
-  };
+ const handleLogout = async () => {
+  try {
+    const auth = getAuth();
+    await signOut(auth);
+    window.location.href = "/login";
+  } catch (err) {
+    console.error("Logout error:", err);
+  }
+};
 
   return (
     <div className="mentor-page">
